@@ -1,0 +1,949 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Misión: Caza Estelar</title>
+
+<style>
+:root {
+ --cyan:#28d9ff;
+ --blue:#087dff;
+ --deep:#050a25;
+ --gold:#ffe15a;
+ --purple:#8b4dff;
+}
+
+* {
+ box-sizing:border-box;
+}
+
+body {
+ margin:0;
+ min-height:100vh;
+ padding:18px;
+ background:radial-gradient(ellipse at 50% 0%,#18266a 0,#080d2c 48%,#020515 100%);
+ color:#fff;
+ font-family:Arial,Helvetica,sans-serif;
+ display:grid;
+ place-items:center;
+}
+
+#gameShell {
+ width:min(1000px,100%);
+ padding:16px;
+ border:2px solid #168cff;
+ border-radius:18px;
+ background:linear-gradient(145deg,#101c4d,#060b25 70%);
+ box-shadow:0 0 12px #168cff,inset 0 0 24px #173d8a88;
+}
+
+header {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ margin:0 0 12px;
+}
+
+header:before,header:after {
+ content:"";
+ height:5px;
+ flex:1;
+ max-width:140px;
+ background:linear-gradient(90deg,transparent,var(--cyan));
+}
+
+header:after {
+ transform:scaleX(-1);
+}
+
+h1 {
+ font-size:clamp(22px,4vw,38px);
+ font-style:italic;
+ font-weight:1000;
+ letter-spacing:1px;
+ margin:0;
+ text-align:center;
+ color:#eafaff;
+ text-shadow:3px 3px 0 #0759a8,0 0 15px #27d8ff;
+}
+
+#hud {
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ flex-wrap:wrap;
+ margin:10px 0 12px;
+}
+
+.stat {
+ padding:8px 15px;
+ border:2px solid #168cff;
+ border-radius:9px;
+ background:#07153d;
+ box-shadow:inset 0 0 12px #147dff55;
+ font-size:14px;
+ font-weight:800;
+}
+
+.stat strong {
+ color:var(--gold);
+ font-size:17px;
+ margin-left:5px;
+}
+
+#livesText {
+ color:#ff657d;
+ letter-spacing:3px;
+}
+
+#screen {
+ position:relative;
+ overflow:hidden;
+ border:3px solid #1b9cff;
+ border-radius:12px;
+ background:#03091f;
+ box-shadow:inset 0 0 25px #164eff77;
+}
+
+canvas {
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:16/9;
+}
+
+#gameMessage {
+ position:absolute;
+ inset:0;
+ display:grid;
+ place-items:center;
+ pointer-events:none;
+ text-align:center;
+ font-size:clamp(16px,3vw,28px);
+ font-weight:900;
+ color:#b7efff;
+ text-shadow:0 0 10px #159dff;
+}
+
+#actions {
+ display:flex;
+ justify-content:center;
+ gap:9px;
+ flex-wrap:wrap;
+ margin:12px 0 5px;
+}
+
+button {
+ border:2px solid #4adfff;
+ border-radius:9px;
+ padding:10px 17px;
+ color:white;
+ font-weight:900;
+ font-size:14px;
+ background:linear-gradient(#168eff,#0644a4);
+ box-shadow:0 0 9px #118dff88;
+ cursor:pointer;
+ transition:.15s;
+}
+
+button:hover {
+ filter:brightness(1.25);
+ transform:translateY(-1px);
+}
+
+button:active {
+ transform:scale(.97);
+}
+
+button.secondary {
+ background:linear-gradient(#262f70,#111b4c);
+ border-color:#617eff;
+}
+
+button.gold {
+ background:linear-gradient(#ffb52d,#d65a10);
+ border-color:#ffe08b;
+}
+
+#instructions {
+ margin:9px 0 0;
+ text-align:center;
+ color:#aabbe8;
+ font-size:12px;
+ line-height:1.5;
+}
+
+.overlay {
+ position:fixed;
+ inset:0;
+ z-index:5;
+ background:#010519d9;
+ display:grid;
+ place-items:center;
+ padding:18px;
+}
+
+.panel {
+ width:min(430px,100%);
+ padding:26px 24px;
+ text-align:center;
+ border:3px solid var(--cyan);
+ border-radius:16px;
+ background:radial-gradient(circle at 50% 0%,#263c91,#0b1642 70%);
+ box-shadow:0 0 25px #168dff99;
+}
+
+.panel h2 {
+ margin:0 0 12px;
+ font-size:clamp(25px,5vw,36px);
+ font-style:italic;
+ color:#ffe15a;
+ text-shadow:2px 3px #a83c12,0 0 12px #ff8a2b;
+}
+
+.panel p {
+ color:#e2eaff;
+ line-height:1.55;
+}
+
+.panel button {
+ display:block;
+ width:min(260px,100%);
+ margin:10px auto;
+ font-size:16px;
+}
+
+.hidden {
+ display:none!important;
+}
+
+#mobileControls {
+ display:none;
+ justify-content:center;
+ gap:10px;
+ margin-top:8px;
+}
+
+#mobileControls button {
+ min-width:68px;
+ font-size:18px;
+}
+
+@media(max-width:620px) {
+ body {
+  padding:8px;
+ }
+
+ #gameShell {
+  padding:9px;
+  border-radius:12px;
+ }
+
+ .stat {
+  padding:6px 9px;
+  font-size:11px;
+ }
+
+ button {
+  padding:9px 12px;
+  font-size:12px;
+ }
+
+ #mobileControls {
+  display:flex;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<main id="gameShell">
+
+<header>
+<h1>MISIÓN: CAZA ESTELAR</h1>
+</header>
+
+<section id="hud">
+ <div class="stat">
+  PUNTOS <strong id="score">0</strong>
+ </div>
+
+ <div class="stat">
+  VIDAS <strong id="livesText">♥ ♥ ♥</strong>
+ </div>
+
+ <div class="stat">
+  NIVEL <strong id="level">1</strong>
+ </div>
+</section>
+
+<div id="screen">
+ <canvas id="game" width="960" height="540"></canvas>
+ <div id="gameMessage">¡PREPÁRATE, PILOTO!</div>
+</div>
+
+<div id="actions">
+ <button id="pauseBtn" class="secondary">Ⅱ PAUSAR</button>
+ <button id="soundBtn" class="secondary">♫ SONIDO: SÍ</button>
+ <button id="restartBtn" class="gold">↻ REINICIAR</button>
+</div>
+
+<div id="mobileControls">
+ <button id="leftBtn">◀</button>
+ <button id="fireBtn">🔥</button>
+ <button id="rightBtn">▶</button>
+</div>
+
+<p id="instructions">
+CONTROLES: ← → o A / D para mover · ESPACIO para disparar · ESC para pausar
+<br>
+Destruye meteoritos para ganar 10 puntos.
+¡No dejes que choquen contra tu nave!
+</p>
+
+</main>
+
+<!-- PANTALLA DE INICIO -->
+
+<div id="startOverlay" class="overlay">
+ <section class="panel">
+  <h2>MISIÓN:<br>CAZA ESTELAR</h2>
+
+  <p>
+   🚀 Piloto, la galaxia está en peligro.
+   Destruye los meteoritos y sobrevive el mayor tiempo posible.
+  </p>
+
+  <button id="playBtn">▶ JUGAR</button>
+  <button id="helpBtn" class="secondary">¿CÓMO JUGAR?</button>
+ </section>
+</div>
+
+<!-- PANTALLA DE PAUSA -->
+
+<div id="pauseOverlay" class="overlay hidden">
+ <section class="panel">
+  <h2>PAUSA</h2>
+
+  <p>La misión está detenida.</p>
+
+  <button id="continueBtn">▶ CONTINUAR</button>
+  <button id="pauseRestartBtn" class="secondary">↻ REINICIAR</button>
+  <button id="menuBtn" class="secondary">⌂ MENÚ PRINCIPAL</button>
+ </section>
+</div>
+
+<!-- PANTALLA FINAL -->
+
+<div id="endOverlay" class="overlay hidden">
+ <section class="panel">
+  <h2>¡JUEGO TERMINADO!</h2>
+
+  <p>
+   Tu nave ya no puede continuar.
+   <br>
+   Puntuación final:
+  </p>
+
+  <div id="finalScore"
+   style="font-size:48px;font-weight:1000;color:#ffe15a;text-shadow:0 0 12px #ff9d00">
+   0
+  </div>
+
+  <button id="againBtn">↻ VOLVER A JUGAR</button>
+  <button id="endMenuBtn" class="secondary">⌂ MENÚ PRINCIPAL</button>
+ </section>
+</div>
+
+<script>
+
+// ELEMENTOS DEL JUEGO
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const el = id => document.getElementById(id);
+
+const W = 960;
+const H = 540;
+
+// VARIABLES
+
+let ship = {x:W/2,y:H-65};
+let shots = [];
+let meteors = [];
+let stars = [];
+
+let score = 0;
+let lives = 3;
+let level = 1;
+
+let playing = false;
+let paused = false;
+
+let keys = {};
+
+let lastSpawn = 0;
+let lastFire = 0;
+
+let raf = 0;
+let sound = true;
+
+// CREAR ESTRELLAS
+
+for(let i=0;i<130;i++) {
+ stars.push({
+  x:Math.random()*W,
+  y:Math.random()*H,
+  r:.5+Math.random()*1.8,
+  s:.35+Math.random()*1.1
+ });
+}
+
+// ACTUALIZAR INFORMACIÓN
+
+function updateHud() {
+
+ el('score').textContent = score;
+
+ el('level').textContent = level;
+
+ el('livesText').textContent =
+ Array.from({length:3},(_,i)=>i<lives?'♥':'♡').join(' ');
+}
+
+// REINICIAR PARTIDA
+
+function resetGame() {
+
+ score = 0;
+ lives = 3;
+ level = 1;
+
+ ship.x = W/2;
+
+ shots = [];
+ meteors = [];
+
+ updateHud();
+
+}
+
+// INICIAR JUEGO
+
+function startGame() {
+
+ cancelAnimationFrame(raf);
+
+ resetGame();
+
+ playing = true;
+ paused = false;
+
+ hideOverlays();
+
+ loop();
+
+}
+
+// OCULTAR PANTALLAS
+
+function hideOverlays() {
+
+ ['startOverlay','pauseOverlay','endOverlay']
+ .forEach(id=>el(id).classList.add('hidden'));
+
+}
+
+// VOLVER AL MENÚ
+
+function showMenu() {
+
+ playing = false;
+ paused = false;
+
+ cancelAnimationFrame(raf);
+
+ hideOverlays();
+
+ el('startOverlay').classList.remove('hidden');
+
+ el('gameMessage').textContent = '¡PREPÁRATE, PILOTO!';
+
+ draw();
+
+}
+
+// PAUSAR
+
+function pauseGame() {
+
+ if(!playing) return;
+
+ playing = false;
+ paused = true;
+
+ el('pauseOverlay').classList.remove('hidden');
+
+}
+
+// CONTINUAR
+
+function resumeGame() {
+
+ if(!paused) return;
+
+ paused = false;
+ playing = true;
+
+ el('pauseOverlay').classList.add('hidden');
+
+ loop();
+
+}
+
+// FIN DEL JUEGO
+
+function finishGame() {
+
+ playing = false;
+
+ cancelAnimationFrame(raf);
+
+ el('finalScore').textContent = score;
+
+ el('endOverlay').classList.remove('hidden');
+
+}
+
+// FONDO ESPACIAL
+
+function background() {
+
+ ctx.fillStyle = '#03091f';
+
+ ctx.fillRect(0,0,W,H);
+
+ const g = ctx.createRadialGradient(
+  180,130,5,180,130,420
+ );
+
+ g.addColorStop(0,'#29156a55');
+ g.addColorStop(1,'#02061a00');
+
+ ctx.fillStyle = g;
+ ctx.fillRect(0,0,W,H);
+
+ stars.forEach(s=> {
+
+  ctx.fillStyle = '#b9e0ff';
+
+  ctx.fillRect(s.x,s.y,s.r,s.r);
+
+  s.y += s.s;
+
+  if(s.y > H) {
+   s.y = 0;
+   s.x = Math.random()*W;
+  }
+
+ });
+
+ // PLANETA
+
+ ctx.fillStyle = '#392c83';
+
+ ctx.beginPath();
+ ctx.arc(835,420,55,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.strokeStyle = '#7765d7';
+ ctx.lineWidth = 3;
+ ctx.stroke();
+
+ ctx.fillStyle = '#1b326d';
+
+ ctx.beginPath();
+ ctx.arc(90,100,28,0,Math.PI*2);
+ ctx.fill();
+
+}
+
+// DIBUJAR NAVE
+
+function drawShip() {
+
+ ctx.save();
+
+ ctx.translate(ship.x,ship.y);
+
+ ctx.shadowColor = '#16dfff';
+ ctx.shadowBlur = 18;
+
+ ctx.fillStyle = '#dceeff';
+
+ ctx.beginPath();
+
+ ctx.moveTo(0,-35);
+ ctx.lineTo(27,24);
+ ctx.lineTo(7,17);
+ ctx.lineTo(0,25);
+ ctx.lineTo(-7,17);
+ ctx.lineTo(-27,24);
+
+ ctx.closePath();
+ ctx.fill();
+
+ ctx.fillStyle = '#168bff';
+
+ ctx.beginPath();
+
+ ctx.moveTo(0,-24);
+ ctx.lineTo(8,8);
+ ctx.lineTo(-8,8);
+
+ ctx.closePath();
+ ctx.fill();
+
+ ctx.fillStyle = '#ff4e62';
+
+ ctx.fillRect(-26,14,10,14);
+ ctx.fillRect(16,14,10,14);
+
+ ctx.fillStyle = '#28eaff';
+
+ ctx.fillRect(-5,24,10,19);
+
+ ctx.restore();
+
+}
+
+// DIBUJAR METEORITOS
+
+function drawMeteor(m) {
+
+ ctx.save();
+
+ ctx.shadowColor = '#ff8a38';
+ ctx.shadowBlur = 12;
+
+ ctx.fillStyle = '#a96550';
+ ctx.strokeStyle = '#ffb56d';
+ ctx.lineWidth = 3;
+
+ ctx.beginPath();
+ ctx.arc(m.x,m.y,m.r,0,Math.PI*2);
+
+ ctx.fill();
+ ctx.stroke();
+
+ ctx.shadowBlur = 0;
+
+ ctx.fillStyle = '#68443e';
+
+ ctx.beginPath();
+
+ ctx.arc(m.x-m.r*.3,m.y-m.r*.2,4,0,7);
+ ctx.arc(m.x+m.r*.3,m.y+m.r*.3,5,0,7);
+
+ ctx.fill();
+
+ ctx.restore();
+
+}
+
+// DISPARAR
+
+function fire() {
+
+ const now = Date.now();
+
+ if(!playing || now-lastFire<240) return;
+
+ lastFire = now;
+
+ shots.push({
+  x:ship.x,
+  y:ship.y-30
+ });
+
+}
+
+// GENERAR METEORITOS
+
+function spawn() {
+
+ const r = 16+Math.random()*17;
+
+ meteors.push({
+  x:r+Math.random()*(W-r*2),
+  y:-r,
+  r:r,
+  speed:2+level*.42,
+  rot:Math.random()*6
+ });
+
+}
+
+// ACTUALIZAR JUEGO
+
+function update() {
+
+ // MOVIMIENTO DE NAVE
+
+ if(keys.ArrowLeft || keys.a || keys.A) {
+  ship.x -= 6;
+ }
+
+ if(keys.ArrowRight || keys.d || keys.D) {
+  ship.x += 6;
+ }
+
+ ship.x = Math.max(30,Math.min(W-30,ship.x));
+
+ const now = Date.now();
+
+ // GENERAR METEORITOS
+
+ if(now-lastSpawn > Math.max(330,1050-level*80)) {
+
+  spawn();
+
+  lastSpawn = now;
+
+ }
+
+ // MOVIMIENTO DE DISPAROS
+
+ shots.forEach(s=>s.y-=10);
+
+ shots = shots.filter(s=>s.y>-15);
+
+ // COLISIONES
+
+ for(let i=meteors.length-1;i>=0;i--) {
+
+  let m = meteors[i];
+
+  m.y += m.speed;
+  m.rot += .02;
+
+  // METEORITO GOLPEA LA NAVE
+
+  if(
+   Math.hypot(m.x-ship.x,m.y-ship.y)<m.r+22
+   || m.y>H+30
+  ) {
+
+   meteors.splice(i,1);
+
+   lives--;
+
+   updateHud();
+
+   if(lives<=0) {
+    finishGame();
+    return;
+   }
+
+   continue;
+
+  }
+
+  // DISPARO DESTRUYE METEORITO
+
+  let hit = -1;
+
+  for(let j=shots.length-1;j>=0;j--) {
+
+   if(
+    Math.hypot(m.x-shots[j].x,m.y-shots[j].y)<m.r+8
+   ) {
+    hit = j;
+    break;
+   }
+
+  }
+
+  if(hit>=0) {
+
+   shots.splice(hit,1);
+
+   meteors.splice(i,1);
+
+   score += 10;
+
+   level = Math.floor(score/100)+1;
+
+   updateHud();
+
+  }
+
+ }
+
+}
+
+// DIBUJAR TODO
+
+function draw() {
+
+ background();
+
+ shots.forEach(s=> {
+
+  ctx.save();
+
+  ctx.shadowColor = '#3dfbff';
+  ctx.shadowBlur = 14;
+
+  ctx.fillStyle = '#54faff';
+
+  ctx.fillRect(s.x-3,s.y-14,6,19);
+
+  ctx.restore();
+
+ });
+
+ meteors.forEach(drawMeteor);
+
+ drawShip();
+
+}
+
+// BUCLE PRINCIPAL
+
+function loop() {
+
+ if(!playing) return;
+
+ update();
+
+ draw();
+
+ if(playing) {
+  raf = requestAnimationFrame(loop);
+ }
+
+}
+
+// CONTROLES DEL TECLADO
+
+document.addEventListener('keydown',e=> {
+
+ keys[e.key] = true;
+
+ if(e.code==='Space') {
+
+  e.preventDefault();
+
+  fire();
+
+ }
+
+ if(e.key==='Escape' && playing) {
+  pauseGame();
+ }
+
+});
+
+document.addEventListener('keyup',e=> {
+
+ keys[e.key] = false;
+
+});
+
+// CONTROLES PARA CELULAR
+
+function hold(id,key) {
+
+ const b = el(id);
+
+ b.addEventListener('pointerdown',e=> {
+
+  e.preventDefault();
+
+  keys[key] = true;
+
+ });
+
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=> {
+
+  b.addEventListener(ev,()=>keys[key]=false);
+
+ });
+
+}
+
+hold('leftBtn','ArrowLeft');
+
+hold('rightBtn','ArrowRight');
+
+el('fireBtn').addEventListener('pointerdown',fire);
+
+// BOTONES
+
+el('playBtn').onclick = startGame;
+
+el('continueBtn').onclick = resumeGame;
+
+el('pauseBtn').onclick = () => {
+
+ if(playing) {
+  pauseGame();
+ } else {
+  resumeGame();
+ }
+
+};
+
+el('restartBtn').onclick = startGame;
+
+el('pauseRestartBtn').onclick = startGame;
+
+el('againBtn').onclick = startGame;
+
+el('menuBtn').onclick = showMenu;
+
+el('endMenuBtn').onclick = showMenu;
+
+// INSTRUCCIONES
+
+el('helpBtn').onclick = () => {
+
+ alert(
+  'CONTROLES\n\n' +
+  '← y → o A y D: mover la nave.\n' +
+  'ESPACIO o botón 🔥: disparar.\n' +
+  'ESC: pausar.\n\n' +
+  'Cada meteorito destruido suma 10 puntos. ' +
+  'Cada 100 puntos avanzas de nivel. ' +
+  'Tienes 3 vidas.'
+ );
+
+};
+
+// BOTÓN DE SONIDO
+
+el('soundBtn').onclick = () => {
+
+ sound = !sound;
+
+ el('soundBtn').textContent =
+ sound ? '♫ SONIDO: SÍ' : '♫ SONIDO: NO';
+
+};
+
+// INICIAR PANTALLA
+
+updateHud();
+
+draw();
+
+</script>
+
+</body>
+</html>
